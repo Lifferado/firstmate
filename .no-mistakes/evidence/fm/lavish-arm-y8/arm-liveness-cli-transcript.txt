@@ -1,0 +1,27 @@
+==========================================================
+SCENARIO 1: listener confirmed live -> arm reports armed:
+==========================================================
+$ fm-procevent-lavish.sh arm /tmp/arm-manual-demo.OT8WsW/review1.html
+registered: lavish-388963c75c6b5270 (lavish) 54:419711
+armed: lavish-388963c75c6b5270
+artifact: /tmp/arm-manual-demo.OT8WsW/review1.html
+(exit code: 0)
+
+$ fm-procevent.sh list   # confirms a live owner exists at the moment armed: was printed
+SOURCE                       ADAPTER      OWNER      PENDING
+lavish-388963c75c6b5270      lavish       live       0
+
+-- releasing the fake listener's trigger so it can complete --
+$ cat state/.wake-queue   # the confirmed-live listener really consumed the source
+1787394555	35	check	procevent:lavish-388963c75c6b5270:2	check: procevent lavish lavish-388963c75c6b5270 2
+1787394556	36	check	procevent:lavish-388963c75c6b5270:1	check: procevent lavish lavish-388963c75c6b5270 1
+1787394556	37	check	procevent:lavish-388963c75c6b5270:2	check: procevent lavish lavish-388963c75c6b5270 2
+
+==========================================================
+SCENARIO 2: an older generation's listener is live instead
+of this attempt's - arm refuses, prints no armed: line
+==========================================================
+$ fm-procevent-lavish.sh arm /tmp/arm-manual-demo.OT8WsW/review2.html   # (FM_PROCEVENT_LAVISH_ARM_WAIT_MS=500 to keep the demo short)
+registered: lavish-8a59ecbc002554e2 (lavish) 54:420196
+error: listener for lavish-8a59ecbc002554e2 did not confirm live within 500ms
+(exit code: 1 -- nonzero means refused; no 'armed:' line was printed above)
